@@ -6,5 +6,5 @@ sources:
   # commit is a week old.
   - name: superlistapp/super_sliver_list
     branch: https://github.com/superlistapp/super_sliver_list
-    pin: bfa3d5d0cf572c20b49b5eb9b4749f2e54e028a8
+    pin: 400a99ac8e397dd0337e5ee204e6d35a1d5600e1
     lag_days: 7
