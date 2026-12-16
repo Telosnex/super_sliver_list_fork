@@ -1,3 +1,10 @@
+## 0.5.2
+
+- Fix "Duplicate GlobalKey" errors and missing paint after a cross-axis
+  resize: extent precalculation measures a live (kept alive or cached) child
+  in place, instead of building a temporary copy of it. From upstream
+  super_sliver_list #105, also applied to the batch measurement path.
+
 ## 0.5.1
 
 - Flutter 3.50 compatability
