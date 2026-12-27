@@ -1,3 +1,9 @@
+## 0.5.3
+
+- Fix a new list that opens at its end when the extent before it is fractional
+  (for example, padding of 33.3) and an item is much longer than its estimate.
+  A rounding error made the list act as if the viewport was scrolled.
+
 ## 0.5.2
 
 - Fix "Duplicate GlobalKey" errors and missing paint after a cross-axis

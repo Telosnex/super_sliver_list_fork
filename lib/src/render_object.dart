@@ -919,11 +919,13 @@ class RenderSuperSliverList extends RenderSliverMultiBoxAdaptor
       return;
     }
 
-    // Viewport is not at the beginning.
+    // Viewport is not at the beginning. The tolerance is for the subtraction:
+    // with a fractional preceding extent, its result can be slightly too small
+    // when the viewport is at the beginning.
     final viewportIsScrolled =
         (constraints.viewportMainAxisExtent -
                 constraints.remainingPaintExtent) <
-            constraints.precedingScrollExtent ||
+            constraints.precedingScrollExtent - precisionErrorTolerance ||
         constraints.scrollOffset > 0;
 
     // This sliver ends in visible area of viewport and viewport is scrolled.
