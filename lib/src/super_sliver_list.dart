@@ -172,6 +172,22 @@ class ListController extends ChangeNotifier {
     _delegate?.stickTarget = value;
   }
 
+  /// Whether visible content stays in place when an item above it changes size.
+  ///
+  /// The list corrects the scroll offset in the same layout, so the first
+  /// visible item keeps its position in the viewport. An item that is itself
+  /// visible still grows and shrinks at its end.
+  ///
+  /// This never follows the end of the list. That is the job of
+  /// [StickToTarget], whose target has priority while the list is at its end.
+  /// A header from [preserveHeader] and a pending jump also have priority.
+  bool get holdVisibleContent => _holdVisibleContent;
+  bool _holdVisibleContent = false;
+  set holdVisibleContent(bool value) {
+    _holdVisibleContent = value;
+    _delegate?.holdVisibleContent = value;
+  }
+
   /// Callback invoked when the controller is attached to a [SuperSliverList].
   final VoidCallback? onAttached;
 
@@ -391,6 +407,7 @@ class ListController extends ChangeNotifier {
     _delegate?.extentsChangedListenable.removeListener(_notifyExtentsChanged);
     _delegate = delegate;
     _delegate?.stickTarget = _stickTarget;
+    _delegate?.holdVisibleContent = _holdVisibleContent;
     _delegate?.addListener(notifyListeners);
     _delegate?.extentsChangedListenable.addListener(_notifyExtentsChanged);
     if (_delegate != null) {
@@ -402,6 +419,7 @@ class ListController extends ChangeNotifier {
     if (_delegate == delegate) {
       cancelPositioning();
       _headerAnchor?.cancel();
+      _delegate?.holdVisibleContent = false;
       _delegate?.removeListener(notifyListeners);
       _delegate?.extentsChangedListenable.removeListener(_notifyExtentsChanged);
       _delegate = null;

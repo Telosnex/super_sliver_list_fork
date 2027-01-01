@@ -983,6 +983,23 @@ class RenderSuperSliverList extends RenderSliverMultiBoxAdaptor
       firstVisibleLayoutOffset = null;
     }
 
+    // Before garbage collection, which could remove the held item after a large
+    // size change.
+    if (_extentManager.holdVisibleContent &&
+        !hasHeaderAnchor &&
+        !crossAxisResizing &&
+        !layoutPass.childScrollOffsetEstimation &&
+        !(anchoredAtEnd && _extentManager.stickTarget != null) &&
+        layoutPass.correctionCount < _maxCorrectionCount) {
+      final correction = _holdVisibleContentCorrection(childConstraints);
+      if (correction.abs() > precisionErrorTolerance) {
+        ++layoutPass.correctionCount;
+        geometry = SliverGeometry(scrollOffsetCorrection: correction);
+        childManager.didFinishLayout();
+        return;
+      }
+    }
+
     RenderBox? previousChild;
     int index = firstChild != null ? _indexOf(firstChild!) : 0;
     for (var child = firstChild; child != null; child = childAfter(child)) {
@@ -1702,6 +1719,48 @@ class RenderSuperSliverList extends RenderSliverMultiBoxAdaptor
     }
 
     childManager.didFinishLayout();
+  }
+
+  /// Lays out the children before the first visible one, and returns how far
+  /// that moved it.
+  double _holdVisibleContentCorrection(BoxConstraints childConstraints) {
+    if (constraints.scrollOffset <= 0 ||
+        constraints.remainingPaintExtent <= 0) {
+      return 0;
+    }
+    RenderBox? held;
+    int? previousIndex;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      final index = _indexOf(child);
+      final offset = _parentDataOf(child).layoutOffset;
+      // Items were added, removed or moved. The offsets are not comparable.
+      if (offset == null ||
+          !child.hasSize ||
+          (previousIndex != null && index != previousIndex + 1)) {
+        return 0;
+      }
+      previousIndex = index;
+      // The extent from the last layout: the child can be dirty now.
+      if (offset + _extentManager.getExtent(index) >
+          constraints.scrollOffset + precisionErrorTolerance) {
+        held = child;
+        break;
+      }
+    }
+    if (held == null || held == firstChild) return 0;
+
+    final before = _parentDataOf(held).layoutOffset!;
+    RenderBox? last;
+    for (var child = firstChild!; child != held; child = childAfter(child)!) {
+      layoutChild(child, childConstraints, lastChildWithScrollOffset: last);
+      last = child;
+    }
+    final after = _parentDataOf(last!).layoutOffset! + paintExtentOf(last);
+    // Move the held child and the rest together, so that the next layout
+    // starts from offsets that agree with each other.
+    _shiftLayoutOffsets(childAfter(held), after - before);
+    _parentDataOf(held).layoutOffset = after;
+    return after - before;
   }
 
   RenderBox? _firstWholeVisibleChild() {

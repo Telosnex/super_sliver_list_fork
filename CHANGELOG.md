@@ -1,3 +1,9 @@
+## 0.5.4
+
+- Add `ListController.holdVisibleContent`, off by default. When an item above
+  the visible content changes size, the list corrects the scroll offset in the
+  same layout, so the visible content stays in place.
+
 ## 0.5.3
 
 - Fix a new list that opens at its end when the extent before it is fractional

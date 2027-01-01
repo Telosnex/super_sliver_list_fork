@@ -73,6 +73,9 @@ class ExtentManager with ChangeNotifier {
   /// offset corrections during layout to keep the trailing edge pinned.
   StickTarget? stickTarget;
 
+  /// See [ListController.holdVisibleContent].
+  bool holdVisibleContent = false;
+
   Object? revealOwner;
 
   Object beginReveal() => revealOwner = Object();
